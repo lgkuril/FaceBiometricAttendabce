@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHC Daultabad – Attendance</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #d4e9f7 0%, #b3d9f2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 15px 40px rgba(0, 80, 100, 0.2);
+            backdrop-filter: blur(2px);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 4px solid #00796b;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #00796b;
+            font-size: 2.4rem;
+            letter-spacing: 1px;
+        }
+
+        .header h2 {
+            color: #004d40;
+            font-size: 1.2rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .header .meta {
+            color: #555;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .header .meta i {
+            margin-right: 6px;
+        }
+
+        hr {
+            border: 1px solid #b2dfdb;
+            margin: 20px 0;
+        }
+
+        /* Password Section */
+        .pwd-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: #e0f2f1;
+            padding: 14px 18px;
+            border-radius: 14px;
+        }
+
+        .pwd-section label {
+            font-weight: 600;
+            color: #004d40;
+        }
+
+        .pwd-section input[type="password"] {
+            padding: 8px 14px;
+            border: 1px solid #b2dfdb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .pwd-section button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #ff9800;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+
+        .pwd-section button:hover {
+            background: #e65100;
+        }
+
+        .edit-area {
+            display: none;
+            margin-top: 12px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+        }
+
+        .edit-area textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #b2dfdb;
+            font-size: 14px;
+        }
+
+        .edit-area .save-names-btn {
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .edit-area .save-names-btn:hover {
+            background: #388e3c;
+        }
+
+        .edit-area .msg {
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Date/Time Display */
+        .date-time {
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            padding: 10px 16px;
+            background: #e0f2f1;
+            border-radius: 10px;
+            display: inline-block;
+            color: #004d40;
+        }
+
+        /* Form rows */
+        .form-wrapper {
+            max-height: 600px;
+            overflow-y: auto;
+            border: 2px solid #b2dfdb;
+            border-radius: 14px;
+            padding: 10px 16px;
+            background: #fafafa;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .form-row:last-child {
+            border-bottom: none;
+        }
+
+        .form-row .name-label {
+            flex: 2 1 220px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-row select {
+            flex: 1 1 130px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            background: white;
+        }
+
+        .form-row input[type="text"] {
+            flex: 2 1 170px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 22px 0 12px;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .action-btn.save {
+            background: #1976d2;
+            color: white;
+        }
+
+        .action-btn.save:hover {
+            background: #0d47a1;
+        }
+
+        .action-btn.whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .action-btn.whatsapp:hover {
+            background: #1da851;
+        }
+
+        .action-btn.copy {
+            background: #00796b;
+            color: white;
+        }
+
+        .action-btn.copy:hover {
+            background: #004d40;
+        }
+
+        /* Output Area */
+        .output {
+            margin-top: 16px;
+            padding: 18px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            font-size: 14px;
+            max-height: 450px;
+            overflow: auto;
+            display: none;
+            border: 1px solid #ccc;
+        }
+
+        .output.show {
+            display: block;
+        }
+
+        .wa-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 22px;
+            background: #25d366;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .wa-link:hover {
+            background: #1da851;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .header h1 { font-size: 1.6rem; }
+            .form-row { flex-direction: column; align-items: stretch; }
+            .form-row .name-label { flex: none; }
+            .form-row select, .form-row input[type="text"] { flex: auto; }
+            .actions { flex-direction: column; }
+            .action-btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fas fa-clinic-medical" style="margin-right: 8px;"></i>Face Biometric Attendance</h1>
+        <h2>PHC DAULTABAD (MO. Dr. Wakadkar)</h2>
+        <div class="meta">
+            <i class="fas fa-user-md"></i> Created by LGKuril &nbsp;|&nbsp;
+            <i class="far fa-calendar-alt"></i> <span id="currentDate"></span>
+        </div>
+    </div>
+
+    <!-- Password Section -->
+    <div class="pwd-section">
+        <label for="pwdInput"><i class="fas fa-lock"></i> Password:</label>
+        <input type="password" id="pwdInput" placeholder="Enter password to edit names">
+        <button onclick="unlockEdit()"><i class="fas fa-unlock-alt"></i> Unlock</button>
+        <span id="unlockMsg" style="font-size: 0.9rem; color: #555;"></span>
+    </div>
+
+    <div class="edit-area" id="editArea">
+        <p><strong>Edit names (one per line, format: <code>Full Name (Designation)</code>)</strong></p>
+        <textarea id="namesEditor"></textarea>
+        <div style="margin-top: 8px;">
+            <button class="save-names-btn" onclick="saveNames()"><i class="fas fa-save"></i> Save Names</button>
+            <span class="msg" id="saveMsg"></span>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- Date/Time (auto-updated) -->
+    <div class="date-time">
+        <i class="far fa-clock"></i> <span id="dateTimeDisplay"></span>
+    </div>
+
+    <!-- Attendance Form -->
+    <div class="form-wrapper" id="formContainer"></div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+        <button class="action-btn save" onclick="saveAttendance()"><i class="fas fa-check-circle"></i> Save Today's Attendance</button>
+        <button class="action-btn whatsapp" onclick="sendWhatsApp()"><i class="fab fa-whatsapp"></i> Send WhatsApp Report</button>
+        <button class="action-btn copy" onclick="copySummary()"><i class="fas fa-copy"></i> Copy Summary</button>
+    </div>
+
+    <!-- Output Area -->
+    <div class="output" id="outputArea"></div>
+</div>
+
+<script>
+    // ========== DATA ==========
+    const DEFAULT_NAMES = [
+        "Dr. Param Wakadkar", "Dr. Jitendra Mandewar", "Dr. Shradha Swami",
+        "HA Vaishnav", "HA L. G. Kuril", "Jalekar (Pharmacist)", "Chetan Daud (LSO)",
+        "LHV Asha Sanap", "CHO Amol Jaiswal", "CHO Shankar Deshpande", "CHO Monika Hivrale",
+        "Asmita Nibalkar (ANM)", "OHAL (ANM)", "Archana Tangalpalli (ANM)",
+        "Ritesh Dhakare (MPW)", "Nilofar beg (ANM)", "Sagar Nikam (MPW)",
+        "Puja Vasane (ANM)", "Gajanan Khandare (MPW)", "Seema Sonwane (ANM)",
+        "Archana Dahane (ANM)", "Farhan Shaikh (MPW)", "Anand wagh (MPW)",
+        "S. S. Arake (ANM)", "Umesh Rajput (MPW)", "Priya Ghodeswar (ANM)",
+        "Kishor Gaikwad (MPW)", "Shaileja Chittekar (ANM)", "Manish Phulare (MPW)",
+        "Shobha Ghuge (ANM)", "Ravindra Mewal (MPW)", "Dipali Pise (ANM)",
+        "Rudra Bhoje (MPW)", "Vandana Dhawane (ANM)", "Mujeeb Saiyyad (MPW)",
+        "Sangita Aher (ANM)", "Sanket Patil (MPW)", "Jaykumar Wahul (MPW)",
+        "BF Jyoti Hekade", "BF Sunita Gore", "BF Kavita Zalke", "BF Sunita Jogdand"
+    ];
+
+    const STATUS_OPTIONS = ['Present', 'Absent', 'CL', 'EL', 'ML', 'EOL', 'Deputation', 'On training', 'Other'];
+
+    let staffNames = [];
+
+    // ========== INIT ==========
+    function init() {
+        // Load names from localStorage, or use defaults
+        const stored = localStorage.getItem('phc_attendance_names');
+        if (stored) {
+            try {
+                staffNames = JSON.parse(stored);
+                if (!Array.isArray(staffNames) || staffNames.length === 0) throw 'invalid';
+            } catch(e) {
+                staffNames = DEFAULT_NAMES.slice();
+            }
+        } else {
+            staffNames = DEFAULT_NAMES.slice();
+            localStorage.setItem('phc_attendance_names', JSON.stringify(staffNames));
+        }
+
+        // Update date/time display
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Build the form table
+        buildTable();
+    }
+
+    function updateDateTime() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        document.getElementById('dateTimeDisplay').innerHTML = `<i class="far fa-calendar-alt"></i> ${dateStr} &nbsp; <i class="far fa-clock"></i> ${timeStr}`;
+        document.getElementById('currentDate').textContent = dateStr;
+    }
+
+    // ========== BUILD TABLE ==========
+    function buildTable() {
+        const container = document.getElementById('formContainer');
+        container.innerHTML = '';
+
+        staffNames.forEach((name, idx) => {
+            const row = document.createElement('div');
+            row.className = 'form-row';
+            row.id = `row_${idx}`;
+
+            // Name label
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'name-label';
+            nameDiv.textContent = name;
+
+            // Status dropdown
+            const select = document.createElement('select');
+            select.id = `status_${idx}`;
+            STATUS_OPTIONS.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                select.appendChild(option);
+            });
+
+            // Remarks input
+            const remarksInput = document.createElement('input');
+            remarksInput.type = 'text';
+            remarksInput.placeholder = 'Remarks (optional)';
+            remarksInput.id = `remarks_${idx}`;
+
+            row.appendChild(nameDiv);
+            row.appendChild(select);
+            row.appendChild(remarksInput);
+            container.appendChild(row);
+        });
+    }
+
+    // ========== PASSWORD PROTECTED NAMES EDIT ==========
+    function unlockEdit() {
+        const pwd = document.getElementById('pwdInput').value;
+        const msg = document.getElementById('unlockMsg');
+        const area = document.getElementById('editArea');
+        if (pwd === '197475') {
+            msg.innerHTML = '<span style="color:green;">✅ Access granted</span>';
+            area.style.display = 'block';
+            document.getElementById('namesEditor').value = staffNames.join('\n');
+            document.getElementById('saveMsg').textContent = '';
+        } else {
+            msg.innerHTML = '<span style="color:red;">❌ Wrong password</span>';
+            area.style.display = 'none';
+        }
+    }
+
+    function saveNames() {
+        const raw = document.getElementById('namesEditor').value;
+        const newList = raw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+        if (newList.length === 0) {
+            document.getElementById('saveMsg').textContent = '⚠️ List cannot be empty.';
+            return;
+        }
+        staffNames = newList;
+        localStorage.setItem('phc_attendance_names', JSON.stringify(staffNames));
+        buildTable();  // rebuild the form with new names
+        document.getElementById('saveMsg').textContent = '✅ Names saved and form updated.';
+        // close edit area after a moment
+        setTimeout(() => {
+            document.getElementById('editArea').style.display = 'none';
+            document.getElementById('unlockMsg').textContent = '';
+            document.getElementById('pwdInput').value = '';
+        }, 1500);
+    }
+
+    // ========== SAVE ATTENDANCE ==========
+    function saveAttendance() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        const isoDate = now.toISOString().slice(0, 10); // YYYY-MM-DD
+
+        const records = [];
+        staffNames.forEach((name, idx) => {
+            const status = document.getElementById(`status_${idx}`).value;
+            const remarks = document.getElementById(`remarks_${idx}`).value || '';
+            records.push({ name, status, remarks });
+        });
+
+        // Build CSV content
+        let csv = 'Date,Time,Name,Status,Remarks\n';
+        records.forEach(r => {
+            const escapedRemarks = r.remarks.includes(',') ? `"${r.remarks}"` : r.remarks;
+            csv += `${isoDate},${timeStr},"${r.name}",${r.status},${escapedRemarks}\n`;
+        });
+
+        // Download CSV
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `attendance_${isoDate}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        // Also store a log in localStorage (for history)
+        const key = `phc_attendance_log_${isoDate}`;
+        const existingLog = localStorage.getItem(key);
+        let log = [];
+        if (existingLog) {
+            try { log = JSON.parse(existingLog); } catch(e) { log = []; }
+        }
+        log.push({ time: timeStr, records });
+        localStorage.setItem(key, JSON.stringify(log));
+
+        // Show confirmation
+        const output = document.getElementById('outputArea');
+        output.classList.add('show');
+        output.innerHTML = `<strong style="color:green;">✅ Attendance saved!</strong> CSV downloaded as <code>attendance_${isoDate}.csv</code>.<br>Log stored in browser (${records.length} records).`;
+    }
+
+    // ========== SEND WHATSAPP ==========
+    function sendWhatsApp() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+        // Collect current form data
+        const records = [];
+        staffNames.forEach((name, idx) => {
+            const status = document.getElementById(`status_${idx}`).value;
+            const remarks = document.getElementById(`remarks_${idx}`).value || '';
+            records.push({ name, status, remarks });
+        });
+
+        // Build concise report
+        const total = records.length;
+        const statusCounts = {};
+        records.forEach(r => {
+            statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;
+        });
+
+        let lines = [];
+        lines.push(' *PHC DAULTABAD Attendance Report*');
+        lines.push(` Date: ${dateStr}  ⏰ Time: ${timeStr}`);
+        lines.push(` Total staff: ${total}`);
+        lines.push('');
+        for (const [s, c] of Object.entries(statusCounts)) {
+            lines.push(`• ${s}: ${c}`);
+        }
+        lines.push('');
+        lines.push('*Full Details:*');
+        records.forEach(r => {
+            const remark = r.remarks ? ` (${r.remarks})` : '';
+            lines.push(`${r.name}: ${r.status}${remark}`);
+        });
+
+        const message = lines.join('\n');
+        const encoded = encodeURIComponent(message);
+        const waUrl = `https://wa.me/?text=${encoded}`;
+
+        const output = document.getElementById('outputArea');
+        output.classList.add('show');
+        output.innerHTML = `
+            <strong style="color:#25d366;"> WhatsApp message generated!</strong><br><br>
+            <a href="${waUrl}" target="_blank" class="wa-link">
+                <i class="fab fa-whatsapp"></i> Open WhatsApp (Desktop/Web)
+            </a>
+            <br><br>
+            <button onclick="copyToClipboard(\`${message.replace(/`/g, '\\`')}\`)" style="padding:8px 18px; background:#00796b; color:white; border:none; border-radius:6px; cursor:pointer; font-size:14px;">
+                <i class="fas fa-copy"></i> Copy Message
+            </button>
+            <hr style="margin:10px 0">
+            <pre style="background:#f0f0f0; padding:10px; border-radius:6px; white-space: pre-wrap; font-size:13px;">${message}</pre>
+        `;
+    }
+
+    // ========== COPY SUMMARY ==========
+    function copySummary() {
+        // Build the same summary as WhatsApp but without the full details part
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+        const records = [];
+        staffNames.forEach((name, idx) => {
+            const status = document.getElementById(`status_${idx}`).value;
+            const remarks = document.getElementById(`remarks_${idx}`).value || '';
+            records.push({ name, status, remarks });
+        });
+
+        const total = records.length;
+        const statusCounts = {};
+        records.forEach(r => {
+            statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;
+        });
+
+        let lines = [];
+        lines.push(` PHC DAULTABAD Attendance – ${dateStr} ${timeStr}`);
+        lines.push(`Total staff: ${total}`);
+        for (const [s, c] of Object.entries(statusCounts)) {
+            lines.push(`  ${s}: ${c}`);
+        }
+
+        const text = lines.join('\n');
+        copyToClipboard(text);
+    }
+
+    // ========== CLIPBOARD HELPER ==========
+    function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Copied to clipboard!');
+            }).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert('✅ Copied to clipboard!');
+    }
+
+    // ========== START ==========
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
+
